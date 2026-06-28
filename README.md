@@ -7,7 +7,8 @@ It provides:
 
 - self-hosted SearXNG search;
 - ad, tracking, duplicate, low-value-domain, and domain-diversity filtering;
-- source-type and credibility scoring;
+- source-type, source-quality, freshness, credibility, and confidence scoring;
+- optional primary-source filtering and cross-check requirements for agents;
 - HTTPX fetching with redirect, response-size, content-type, and SSRF controls;
 - Trafilatura extraction with a dependency-free HTML fallback;
 - heading-aware chunks and lexical relevance ranking;
@@ -42,11 +43,11 @@ curl http://127.0.0.1:8090/health
 
 curl -X POST http://127.0.0.1:8090/v1/search \
   -H 'Content-Type: application/json' \
-  -d '{"query":"Python 3.12 documentation","max_results":5}'
+  -d '{"query":"Python 3.12 documentation","max_results":5,"source_policy":"primary"}'
 
 curl -X POST http://127.0.0.1:8090/v1/research \
   -H 'Content-Type: application/json' \
-  -d '{"query":"What are the SearXNG JSON API parameters?","mode":"standard"}'
+  -d '{"query":"What are the SearXNG JSON API parameters?","mode":"standard","require_cross_check":true}'
 ```
 
 Interactive API documentation is at `http://127.0.0.1:8090/docs`.
@@ -114,17 +115,36 @@ fetch. Set `WEB_SEARCH_ALLOW_PRIVATE_URLS=true` only in a trusted network.
 Use `POST /v1/search` when the model only needs result snippets. Use
 `POST /v1/research` when it needs fetched and ranked evidence. The research
 response includes `queries_used`, cleaned `search_results`, evidence chunks,
-confidence, stop status, warnings, and a `session_id`.
+confidence, stop status, warnings, a `source_summary`, and a `session_id`.
 
 The tool deliberately returns evidence rather than generating a final answer.
 Your controller or reasoning model remains responsible for citing sources,
 resolving conflicts, and composing the user-facing response.
 
+Each search result includes agent-readable metadata:
+
+- `source_type`: broad class such as `government`, `official_docs`, `research`,
+  `github`, `community`, or `web`;
+- `source_quality`: normalized quality label such as `official`, `academic`,
+  `primary`, `user_generated`, or `secondary`;
+- `is_primary_source`: whether the source is suitable for primary-source-first
+  workflows;
+- `freshness_score`: a normalized score when a parseable publish date exists;
+- `result_confidence`: a combined quality, relevance, agreement, and freshness
+  signal.
+
+Set `source_policy` to `primary` on search or research requests to remove
+secondary results before ranking. Set `require_cross_check` on research requests
+to mark `enough_evidence=false` unless evidence includes at least two primary
+source domains. The response `source_summary` reports evidence domains, primary
+source domains, quality counts, and whether that cross-check passed.
+
 Search responses include `warnings` and structured `diagnostics`. If SearXNG
 reports a timeout, rate limit, verification block, parser error, or network
 error, the CLI/API exposes it instead of presenting an unexplained empty result
-list. They also include `queries_used`; broad queries may receive one bounded
-rewrite to improve recall.
+list. API transport failures are returned with a structured `detail` object that
+includes `error_type` and `message`. Search responses also include
+`queries_used`; broad queries may receive one bounded rewrite to improve recall.
 
 DuckDuckGo is the default primary engine. Google and Bing are enabled in the
 bundled SearXNG settings but used by the Python client only as fallback engines

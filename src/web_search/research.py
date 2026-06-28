@@ -11,6 +11,7 @@ from .config import Settings
 from .extract import ContentExtractor
 from .fetch import FetchError, PageFetcher
 from .models import EvidenceChunk, ResearchReport, SearchResult
+from .quality import hostname
 from .searxng import SearchError, SearxNGClient
 from .storage import EvidenceStore, create_store
 
@@ -40,9 +41,12 @@ class WebResearchTool:
         max_results: int = 10,
         category: str | None = None,
         freshness: str | None = None,
+        source_policy: str = "any",
     ) -> list[SearchResult]:
         async with SearxNGClient(self.settings, self._search_client) as client:
-            return await client.search(query, max_results, category, freshness)
+            return await client.search(
+                query, max_results, category, freshness, source_policy
+            )
 
     async def research(
         self,
@@ -51,6 +55,8 @@ class WebResearchTool:
         session_id: str | None = None,
         category: str | None = None,
         freshness: str | None = None,
+        source_policy: str = "any",
+        require_cross_check: bool = False,
     ) -> ResearchReport:
         if not query.strip():
             raise ValueError("Research query cannot be empty")
@@ -89,6 +95,7 @@ class WebResearchTool:
                             limits.max_results_per_query,
                             category,
                             freshness,
+                            source_policy,
                         )
                         queries_used.append(search_query)
                         warnings.extend(
@@ -138,12 +145,20 @@ class WebResearchTool:
 
                 current = await self.store.search(session_id, query, limit=20)
                 enough, confidence = evaluate_evidence(current)
+                if require_cross_check and not _has_cross_check(current):
+                    enough = False
                 if enough or round_number >= limits.max_search_rounds:
                     break
                 queries = self._followup_queries(query, current, queries_used)
 
         evidence = await self.store.search(session_id, query, limit=20)
         enough, confidence = evaluate_evidence(evidence)
+        source_summary = summarize_sources(evidence, _deduplicate_results(all_results))
+        if require_cross_check and not source_summary["cross_checked"]:
+            enough = False
+            warning = "Cross-check required but evidence has fewer than two primary source domains"
+            if warning not in warnings:
+                warnings.append(warning)
         return ResearchReport(
             query=query,
             session_id=session_id,
@@ -155,6 +170,7 @@ class WebResearchTool:
             enough_evidence=enough,
             confidence=confidence,
             warnings=warnings,
+            source_summary=source_summary,
         )
 
     @staticmethod
@@ -200,6 +216,29 @@ def evaluate_evidence(chunks: list[EvidenceChunk]) -> tuple[bool, float]:
         3,
     )
     return len(strong) >= 2 and len(domains) >= 2 and confidence >= 0.58, confidence
+
+
+def summarize_sources(
+    evidence: list[EvidenceChunk], results: list[SearchResult]
+) -> dict[str, Any]:
+    evidence_domains = sorted({hostname(item.url) for item in evidence if hostname(item.url)})
+    primary_domains = sorted(
+        {hostname(item.url) for item in evidence if item.is_primary_source and hostname(item.url)}
+    )
+    quality_counts: dict[str, int] = {}
+    for item in evidence:
+        quality_counts[item.source_quality] = quality_counts.get(item.source_quality, 0) + 1
+    return {
+        "evidence_domains": evidence_domains,
+        "primary_source_domains": primary_domains,
+        "cross_checked": len(primary_domains) >= 2,
+        "quality_counts": quality_counts,
+        "result_count": len(results),
+    }
+
+
+def _has_cross_check(evidence: list[EvidenceChunk]) -> bool:
+    return len({hostname(item.url) for item in evidence if item.is_primary_source}) >= 2
 
 
 def _deduplicate_results(results: list[SearchResult]) -> list[SearchResult]:

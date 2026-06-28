@@ -47,6 +47,7 @@ class SearxNGClient:
         max_results: int = 10,
         category: str | None = None,
         freshness: str | None = None,
+        source_policy: str = "any",
     ) -> list[SearchResult]:
         if not query.strip():
             raise ValueError("Search query cannot be empty")
@@ -181,7 +182,22 @@ class SearxNGClient:
                     engine_count=_engine_count(item),
                 )
             )
-        return clean_and_rank_results(raw_results, query, max_results)
+        results = clean_and_rank_results(
+            raw_results,
+            query,
+            max_results,
+            source_policy=source_policy,
+        )
+        if raw_results and not results and source_policy == "primary":
+            self.warnings.append("Primary-source filtering removed all search results")
+            self.diagnostics.append(
+                {
+                    "engine": "quality-filter",
+                    "category": "source_policy",
+                    "reason": "No result matched the requested primary-source policy",
+                }
+            )
+        return results
 
     async def _search_engines(
         self, base_params: dict[str, Any], engines: str

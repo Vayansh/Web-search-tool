@@ -89,6 +89,8 @@ def test_research_orchestration_end_to_end():
         assert report.evidence
         assert report.evidence[0].session_id == "test-session"
         assert "format" in report.evidence[0].text
+        assert report.source_summary["primary_source_domains"]
+        assert report.source_summary["quality_counts"]["official"] >= 1
 
     asyncio.run(scenario())
 

@@ -18,6 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
     search.add_argument("--limit", type=int, default=10)
     search.add_argument("--category")
     search.add_argument("--freshness", choices=["day", "week", "month", "year"])
+    search.add_argument("--source-policy", choices=["any", "primary"], default="any")
 
     research = subcommands.add_parser(
         "research", help="Search, fetch, extract, and rank evidence"
@@ -27,6 +28,8 @@ def build_parser() -> argparse.ArgumentParser:
     research.add_argument("--session-id")
     research.add_argument("--category")
     research.add_argument("--freshness", choices=["day", "week", "month", "year"])
+    research.add_argument("--source-policy", choices=["any", "primary"], default="any")
+    research.add_argument("--require-cross-check", action="store_true")
 
     serve = subcommands.add_parser("serve", help="Run the HTTP API")
     serve.add_argument(
@@ -45,7 +48,11 @@ async def _run(args: argparse.Namespace) -> None:
 
         async with SearxNGClient(tool.settings) as client:
             results = await client.search(
-                args.query, args.limit, args.category, args.freshness
+                args.query,
+                args.limit,
+                args.category,
+                args.freshness,
+                args.source_policy,
             )
             payload = {
                 "query": args.query,
@@ -61,6 +68,8 @@ async def _run(args: argparse.Namespace) -> None:
             args.session_id,
             args.category,
             args.freshness,
+            args.source_policy,
+            args.require_cross_check,
         )
         payload = report.to_dict()
     print(json.dumps(payload, indent=2, ensure_ascii=False))

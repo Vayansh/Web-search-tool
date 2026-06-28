@@ -35,7 +35,7 @@ engines:
   - name: bing
     disabled: false
   - name: startpage
-    disabled: true
+    disabled: false
   - name: wikipedia
     disabled: false
   - name: github

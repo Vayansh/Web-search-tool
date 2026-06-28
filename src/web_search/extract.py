@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 
 from .config import Settings
 from .models import EvidenceChunk, FetchedPage, PageEvidence, SearchResult
-from .quality import credibility_score
+from .quality import credibility_score, is_primary_source, source_quality
 from .ranking import chunk_sections, rank_chunks
 
 
@@ -86,12 +86,20 @@ class ContentExtractor:
         text = self._trafilatura_text(page.html, page.final_url)
         sections = _sections_from_text(text) if text else _fallback_sections(page.html)
         total_text = "\n".join(section for _, section in sections)
+        result_source_quality = (
+            source_quality(result.source_type)
+            if result.source_quality == "secondary"
+            else result.source_quality
+        )
+        result_is_primary = result.is_primary_source or is_primary_source(result.source_type)
         if len(total_text) < self.settings.min_extracted_characters:
             return PageEvidence(
                 url=page.final_url,
                 title=result.title,
                 source_type=result.source_type,
                 published_date=result.published_date,
+                source_quality=result_source_quality,
+                is_primary_source=result_is_primary,
                 discarded_reason="extracted content was too short",
             )
 
@@ -107,6 +115,8 @@ class ContentExtractor:
                 relevance_score=item.score,
                 credibility_score=credibility,
                 source_type=result.source_type,
+                source_quality=result_source_quality,
+                is_primary_source=result_is_primary,
                 published_date=result.published_date,
                 search_query=search_query,
                 search_round=search_round,
@@ -119,6 +129,8 @@ class ContentExtractor:
             title=result.title,
             source_type=result.source_type,
             published_date=result.published_date,
+            source_quality=result_source_quality,
+            is_primary_source=result_is_primary,
             chunks=chunks,
         )
 

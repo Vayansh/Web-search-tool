@@ -21,6 +21,10 @@ class SearchResult:
     engine_count: int = 1
     score: float = 0.0
     source_type: str = "web"
+    source_quality: str = "secondary"
+    is_primary_source: bool = False
+    freshness_score: float | None = None
+    result_confidence: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -45,6 +49,8 @@ class EvidenceChunk:
     relevance_score: float = 0.0
     credibility_score: float = 0.0
     source_type: str = "web"
+    source_quality: str = "secondary"
+    is_primary_source: bool = False
     published_date: str | None = None
     search_query: str = ""
     search_round: int = 1
@@ -61,6 +67,8 @@ class PageEvidence:
     title: str
     source_type: str
     published_date: str | None
+    source_quality: str = "secondary"
+    is_primary_source: bool = False
     chunks: list[EvidenceChunk] = field(default_factory=list)
     discarded_reason: str | None = None
 
@@ -69,6 +77,8 @@ class PageEvidence:
             "url": self.url,
             "title": self.title,
             "source_type": self.source_type,
+            "source_quality": self.source_quality,
+            "is_primary_source": self.is_primary_source,
             "published_date": self.published_date,
             "extracted_chunks": [chunk.to_dict() for chunk in self.chunks],
             "discarded_reason": self.discarded_reason,
@@ -87,6 +97,7 @@ class ResearchReport:
     enough_evidence: bool
     confidence: float
     warnings: list[str] = field(default_factory=list)
+    source_summary: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -100,4 +111,5 @@ class ResearchReport:
             "enough_evidence": self.enough_evidence,
             "confidence": self.confidence,
             "warnings": self.warnings,
+            "source_summary": self.source_summary,
         }

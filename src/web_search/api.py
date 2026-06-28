@@ -19,6 +19,7 @@ class SearchRequest(BaseModel):
     max_results: int = Field(default=10, ge=1, le=20)
     category: str | None = None
     freshness: Literal["day", "week", "month", "year"] | None = None
+    source_policy: Literal["any", "primary"] = "any"
 
 
 class ResearchRequest(BaseModel):
@@ -27,6 +28,18 @@ class ResearchRequest(BaseModel):
     session_id: str | None = Field(default=None, max_length=128)
     category: str | None = None
     freshness: Literal["day", "week", "month", "year"] | None = None
+    source_policy: Literal["any", "primary"] = "any"
+    require_cross_check: bool = False
+
+
+def _http_error(exc: Exception) -> HTTPException:
+    return HTTPException(
+        status_code=502,
+        detail={
+            "error_type": exc.__class__.__name__,
+            "message": str(exc),
+        },
+    )
 
 
 def create_app() -> FastAPI:
@@ -52,6 +65,7 @@ def create_app() -> FastAPI:
                     request.max_results,
                     request.category,
                     request.freshness,
+                    request.source_policy,
                 )
                 return {
                     "query": request.query,
@@ -61,7 +75,7 @@ def create_app() -> FastAPI:
                     "diagnostics": client.diagnostics,
                 }
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            raise _http_error(exc) from exc
 
     @app.post("/v1/research")
     async def research(request: ResearchRequest):
@@ -72,10 +86,12 @@ def create_app() -> FastAPI:
                 request.session_id,
                 request.category,
                 request.freshness,
+                request.source_policy,
+                request.require_cross_check,
             )
             return report.to_dict()
         except Exception as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+            raise _http_error(exc) from exc
 
     @app.delete("/v1/sessions/{session_id}")
     async def delete_session(session_id: str) -> dict[str, str]:

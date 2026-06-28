@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from .models import SearchResult
@@ -41,6 +42,15 @@ OFFICIAL_HINTS = (
     "github.com",
     "readthedocs.io",
 )
+PRIMARY_SOURCE_TYPES = {"government", "official_docs", "research", "github"}
+SOURCE_QUALITY_BY_TYPE = {
+    "government": "official",
+    "official_docs": "official",
+    "research": "academic",
+    "github": "primary",
+    "community": "user_generated",
+    "web": "secondary",
+}
 OFFICIAL_DOMAINS = {
     "kremlin.ru",
     "en.kremlin.ru",
@@ -117,6 +127,69 @@ def credibility_score(url: str, source_type: str | None = None) -> float:
     return scores.get(source_type, 0.60)
 
 
+def source_quality(source_type: str) -> str:
+    return SOURCE_QUALITY_BY_TYPE.get(source_type, "secondary")
+
+
+def is_primary_source(source_type: str) -> bool:
+    return source_type in PRIMARY_SOURCE_TYPES
+
+
+def freshness_score(published_date: str | None, now: datetime | None = None) -> float | None:
+    if not published_date:
+        return None
+    parsed = _parse_date(published_date)
+    if parsed is None:
+        return None
+    now = now or datetime.now(timezone.utc)
+    age_days = max(0.0, (now - parsed).total_seconds() / 86_400)
+    if age_days <= 1:
+        return 1.0
+    if age_days <= 7:
+        return 0.9
+    if age_days <= 31:
+        return 0.75
+    if age_days <= 365:
+        return 0.5
+    if age_days <= 365 * 3:
+        return 0.25
+    return 0.1
+
+
+def result_confidence(result: SearchResult) -> float:
+    freshness = result.freshness_score if result.freshness_score is not None else 0.5
+    agreement = min(1.0, result.engine_count / 3)
+    return round(
+        min(
+            1.0,
+            0.5 * result.score
+            + 0.25 * credibility_score(result.url, result.source_type)
+            + 0.15 * agreement
+            + 0.10 * freshness,
+        ),
+        4,
+    )
+
+
+def _parse_date(value: str) -> datetime | None:
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    normalized = cleaned.replace("Z", "+00:00")
+    for candidate in (normalized, normalized[:10]):
+        try:
+            parsed = datetime.fromisoformat(candidate)
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc)
+        except ValueError:
+            pass
+    year_match = re.search(r"\b(20\d{2}|19\d{2})\b", cleaned)
+    if year_match:
+        return datetime(int(year_match.group(1)), 1, 1, tzinfo=timezone.utc)
+    return None
+
+
 def _looks_promotional(result: SearchResult) -> bool:
     title_words = set(re.findall(r"[a-z]+", result.title.lower()))
     combined_url = result.url.lower()
@@ -152,6 +225,7 @@ def clean_and_rank_results(
     query: str,
     limit: int,
     max_per_domain: int = 2,
+    source_policy: str = "any",
 ) -> list[SearchResult]:
     query_terms = _terms(query)
     seen_urls: set[str] = set()
@@ -178,6 +252,8 @@ def clean_and_rank_results(
         provider_component = min(1.0, max(0.0, result.provider_score))
         agreement_component = min(1.0, result.engine_count / 3)
         source_type = classify_source(result.url)
+        if source_policy == "primary" and not is_primary_source(source_type):
+            continue
         quality = credibility_score(result.url, source_type)
         diversity_penalty = 0.08 * domains[domain]
         official_bonus = (
@@ -188,6 +264,9 @@ def clean_and_rank_results(
             else 0
         )
         result.source_type = source_type
+        result.source_quality = source_quality(source_type)
+        result.is_primary_source = is_primary_source(source_type)
+        result.freshness_score = freshness_score(result.published_date)
         result.score = round(
             min(
                 1.0,
@@ -201,6 +280,7 @@ def clean_and_rank_results(
             ),
             4,
         )
+        result.result_confidence = result_confidence(result)
         seen_urls.add(result.url)
         domains[domain] += 1
         ranked.append(result)
