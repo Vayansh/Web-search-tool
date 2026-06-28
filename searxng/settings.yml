@@ -29,7 +29,7 @@ engines:
   - name: duckduckgo
     disabled: false
   - name: brave
-    disabled: true
+    disabled: false
   - name: google
     disabled: false
   - name: bing

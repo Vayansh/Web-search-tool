@@ -137,6 +137,10 @@ Google/Bing fallback when DuckDuckGo fails with verification, timeout, or
 network diagnostics. It can help with browser-style anti-bot challenges, but it
 cannot guarantee bypassing every provider-specific CAPTCHA.
 
+The compose file uses Docker Hub's `flaresolverr/flaresolverr:latest` image.
+FlareSolverr also publishes to GitHub Container Registry, but Docker Hub avoids
+local DNS failures against `ghcr.io` on some networks.
+
 ## Tests
 
 ```bash
