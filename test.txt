@@ -1,0 +1,130 @@
+{
+  "query": "Money making idea 2026",
+  "queries_used": [
+    "Money making idea 2026",
+    "profitable small business ideas side hustles 2026"
+  ],
+  "results": [
+    {
+      "title": "55+ small business ideas to start in India for 2026 - with low investment",
+      "url": "https://www.godaddy.com/resources/in/skills/small-business-ideas-in-india",
+      "snippet": "2 Dec 2025 · We have curated a list of small business ideas that you can start today. Many of these business opportunities require little to no money to launch.Side-hustle small business... · Unique / alternative small...",
+      "engine": "google",
+      "published_date": null,
+      "search_rank": 0,
+      "provider_score": 1.0,
+      "engine_count": 1,
+      "score": 0.7637,
+      "source_type": "web"
+    },
+    {
+      "title": "73 Small Business Ideas to Start in 2026 - Entrepreneur",
+      "url": "https://www.entrepreneur.com/starting-a-business/need-a-business-idea-here-are-55/201588",
+      "snippet": "We put together a list of the best, most profitable small business ideas for entrepreneurs to pursue in 2026.",
+      "engine": "google",
+      "published_date": null,
+      "search_rank": 3,
+      "provider_score": 0.5,
+      "engine_count": 1,
+      "score": 0.6637,
+      "source_type": "web"
+    },
+    {
+      "title": "Stock Quotes, Business News and Data from Stock Markets | MSN Money",
+      "url": "https://www.msn.com/money",
+      "snippet": "SpaceX says it's worth $1.75 trillion. The 'dean of valuation' says that's half a trillion too high. McDonald's fried apple pie is back. Here's when you can order it. My family moved from...",
+      "engine": "bing",
+      "published_date": null,
+      "search_rank": 1,
+      "provider_score": 1.0,
+      "engine_count": 1,
+      "score": 0.6087,
+      "source_type": "web"
+    },
+    {
+      "title": "Business Ideas for 2026: Profitable Businesses with Little Money",
+      "url": "https://www.paysera.com/v2/en/blog/business-ideas-for-2026",
+      "snippet": "Beekeeping, aromatic/medicinal plants, small animals, and small agritourism are among the most suitable, if you have a clear sales channel (local, HoReCa, ...",
+      "engine": "google",
+      "published_date": null,
+      "search_rank": 12,
+      "provider_score": 0.2,
+      "engine_count": 1,
+      "score": 0.5914,
+      "source_type": "web"
+    },
+    {
+      "title": "PROFITABLE | English meaning - Cambridge Dictionary",
+      "url": "https://dictionary.cambridge.org/dictionary/english/profitable",
+      "snippet": "PROFITABLE definition: 1. making or likely to make a profit: 2. in a way that produces or is likely to produce an…. Learn more.",
+      "engine": "bing",
+      "published_date": null,
+      "search_rank": 2,
+      "provider_score": 1.0,
+      "engine_count": 1,
+      "score": 0.5853,
+      "source_type": "web"
+    },
+    {
+      "title": "47 Online Business Ideas That Actually Make Money (2026)",
+      "url": "https://ideaproof.io/lists/online-business-ideas",
+      "snippet": "Rating 4.8(10,000)Top 5 online business ideas · 1. Online Course Creation Platform · 2. AI-Powered Content & SEO Agency · 3. Micro-SaaS Product · 4. E-commerce via Dropshipping ( ...",
+      "engine": "google",
+      "published_date": null,
+      "search_rank": 15,
+      "provider_score": 0.16666666666666666,
+      "engine_count": 1,
+      "score": 0.5841,
+      "source_type": "web"
+    },
+    {
+      "title": "PROFITABLE Simple Definition - Merriam-Webster",
+      "url": "https://www.merriam-webster.com/simple/profitable",
+      "snippet": "Jun 7, 2026 · The simple definition of PROFITABLE is making money.",
+      "engine": "bing",
+      "published_date": null,
+      "search_rank": 8,
+      "provider_score": 0.3333333333333333,
+      "engine_count": 1,
+      "score": 0.5326,
+      "source_type": "web"
+    },
+    {
+      "title": "45 Side Business Ideas in India to Start in 2026 for Extra Income",
+      "url": "https://business.amazon.in/en/discover-more/blog/side-business-ideas",
+      "snippet": "1 Feb 2026 · Freelancing is one of the best side business ideas in India! Whether you specialize in coding, event planning, marketing, or something else, ...",
+      "engine": "google",
+      "published_date": null,
+      "search_rank": 9,
+      "provider_score": 0.25,
+      "engine_count": 1,
+      "score": 0.5177,
+      "source_type": "web"
+    },
+    {
+      "title": "The Only 25 Ways to Make Money in 2026 - YouTube",
+      "url": "https://www.youtube.com/watch?v=DhEMFeo_gL8",
+      "snippet": "20 Jan 2026 · Get your FREE Sell by Chat Playbook here: https://go.danmartell.com/4qRbPIA Most of what you've been told about making money online is ...",
+      "engine": "google",
+      "published_date": null,
+      "search_rank": 6,
+      "provider_score": 0.3333333333333333,
+      "engine_count": 1,
+      "score": 0.509,
+      "source_type": "community"
+    },
+    {
+      "title": "Profitable - Meaning, Definition & English Examples",
+      "url": "https://onlinevocabulary.com/dictionary/profitable",
+      "snippet": "Profitable means yielding financial gain or benefit. It describes something that generates more revenue than expenses, making it advantageous or worthwhile, such as a business or investment.",
+      "engine": "bing",
+      "published_date": null,
+      "search_rank": 26,
+      "provider_score": 0.1111111111111111,
+      "engine_count": 1,
+      "score": 0.4866,
+      "source_type": "web"
+    }
+  ],
+  "warnings": []
+}
